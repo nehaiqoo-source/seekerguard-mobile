@@ -1,0 +1,15 @@
+{
+  "name": "seekerguard-proxy",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CoinGecko API Security Proxy for SeekerGuard Mobile (keeps API key off the Android APK)",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

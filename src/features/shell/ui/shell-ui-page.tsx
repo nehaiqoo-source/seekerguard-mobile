@@ -13,6 +13,7 @@ export function ShellUiPage({ centered, contentClassName, contentContainerClassN
     <ScrollView
       className="flex-1 bg-white dark:bg-black"
       contentContainerStyle={{ flexGrow: 1 }}
+      keyboardShouldPersistTaps="handled"
       contentContainerClassName={cn(
         'gap-6 px-4 py-2',
         {

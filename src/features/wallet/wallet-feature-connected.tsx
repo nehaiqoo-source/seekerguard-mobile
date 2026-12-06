@@ -4,6 +4,7 @@ import { Link } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { View } from 'react-native'
 
+import { GuardFeatureWalletAudit } from '@/features/guard/guard-feature-wallet-audit'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
 import { WalletFeatureBalance } from '@/features/wallet/wallet-feature-balance'
@@ -21,6 +22,7 @@ export function WalletFeatureConnected({
     <View className="gap-6">
       <WalletFeatureAccount account={account} disconnect={wallet.disconnect} />
       <WalletFeatureBalance account={account} />
+      <GuardFeatureWalletAudit address={account.address.toString()} />
       <Link asChild href="./activity">
         <Button variant="outline">
           <View className="flex-row items-center justify-center gap-2">
