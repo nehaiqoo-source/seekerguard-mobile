@@ -4,7 +4,7 @@
 
 Built for **Long Tail: a CoinGecko API Hackathon on Solana (Seeker Mobile Apps Track)**.
 
-> **Installable Android APK:** Download directly from [GitHub Release v1.0.0](https://github.com/nehaiqoo-source/seekerguard-mobile/releases/tag/v1.0.0) (`SeekerGuard-v1.0.0-release.apk`).
+> **Installable Android APK:** Download directly from [GitHub Release v2.0.0](https://github.com/nehaiqoo-source/seekerguard-mobile/releases/tag/v2.0.0) (`Blip-v2.0.0-release.apk`).
 >
 > Data powered by [CoinGecko API](https://www.coingecko.com/en/api).
 
