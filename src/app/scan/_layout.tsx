@@ -23,7 +23,7 @@ export default function ScanLayout() {
               foregroundColor={foregroundColor}
               icon="shield-checkmark-outline"
               tintColor={tintColor}
-              title="SeekerGuard"
+              title="Blip"
             />
           ),
           title: 'Scan',

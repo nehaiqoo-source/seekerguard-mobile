@@ -27,6 +27,7 @@ export function analyzeTokenRisk({
   topHolders,
   liquidityEvents,
   trades,
+  ohlcv,
 }) {
   const dataAttr = tokenData?.data?.attributes || {}
   const infoAttr = tokenInfo?.data?.attributes || {}
@@ -282,6 +283,15 @@ export function analyzeTokenRisk({
     recommendation = 'Proceed with caution. Unverified or risky onchain metrics found.'
   }
 
+  const rawOhlcv = Array.isArray(ohlcv?.data?.attributes?.ohlcv_list)
+    ? ohlcv.data.attributes.ohlcv_list
+    : []
+  const sparkline = rawOhlcv
+    .slice()
+    .reverse()
+    .map((row) => ({ t: Number(row[0]), price: Number(row[4]) }))
+    .filter((p) => Number.isFinite(p.price) && p.price > 0)
+
   return {
     address,
     verdict,
@@ -311,6 +321,7 @@ export function analyzeTokenRisk({
         percentage: num(h.percentage, 0),
       })),
     },
+    sparkline,
     activity: {
       recentBuys: buys,
       recentSells: sells,

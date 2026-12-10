@@ -32,7 +32,7 @@ export function GuardUiProxySettings() {
       <Card.Body className="gap-3">
         <View className="gap-0.5">
           <Text className="text-base font-bold text-neutral-900 dark:text-white">
-            SeekerGuard API Proxy
+            Blip API Proxy
           </Text>
           <Text className="text-xs text-neutral-500 dark:text-neutral-400">
             CoinGecko API key stays strictly on the proxy server — never bundled in this APK.

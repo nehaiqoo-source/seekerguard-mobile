@@ -5,6 +5,8 @@ import { View, Text, ActivityIndicator } from 'react-native'
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated'
 import type { TokenAuditReport } from '../data-access/guard-types'
 import { GuardUiRiskGauge } from './guard-ui-animations'
+import { GuardUiExitSimulator } from './guard-ui-exit-simulator'
+import { GuardUiTelemetry } from './guard-ui-telemetry'
 
 function fmtUsd(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—'
@@ -93,6 +95,24 @@ export function GuardUiAuditReport({
         </Card.Body>
       </Card>
       </Animated.View>
+
+      {/* Interactive "If I Ape" Exit-Trap & Whale-Dump Simulator */}
+      <GuardUiExitSimulator
+        fdvUsd={report.token.fdvUsd}
+        liquidityUsd={report.token.totalReserveUsd}
+        symbol={report.token.symbol}
+        topWhalePct={report.holders.topHoldersPreview?.[0]?.percentage ?? null}
+      />
+
+      {/* CoinGecko OHLCV Sparkline, Top 5 Whales & Trade Flow */}
+      <GuardUiTelemetry
+        buys={report.activity.recentBuys}
+        change24h={report.token.priceChange24h}
+        holders={report.holders.topHoldersPreview || []}
+        sells={report.activity.recentSells}
+        sparkline={report.sparkline}
+        top10Pct={report.holders.top10Pct}
+      />
 
       {/* Action Buttons */}
       <View className="gap-2">

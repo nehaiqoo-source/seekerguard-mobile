@@ -41,6 +41,7 @@ export interface TokenAuditReport {
       percentage: number
     }>
   }
+  sparkline?: Array<{ t: number; price: number }>
   activity: {
     recentBuys: number
     recentSells: number
@@ -111,4 +112,14 @@ export interface NewPoolItem {
   change24h: number
   createdAt: string
   quickRisk: 'HIGH' | 'MEDIUM' | 'LOW'
+}
+
+export interface RadarPulseResponse {
+  trending: NewPoolItem[]
+  topVolume: NewPoolItem[]
+  newPools: NewPoolItem[]
+  totalTopVolumeUsd: number
+  dexDominance: Array<{ dex: string; volumeUsd: number; sharePct: number }>
+  attribution: string
+  checkedAt: string
 }

@@ -68,7 +68,7 @@ export function GuardFeatureScan() {
       }
     } catch (err) {
       setReport(null)
-      setError(err instanceof Error ? err.message : 'Failed to reach SeekerGuard proxy.')
+      setError(err instanceof Error ? err.message : 'Failed to reach Blip proxy.')
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
     } finally {
       setLoading(false)
@@ -91,7 +91,7 @@ export function GuardFeatureScan() {
     setIsRecording(true)
     setError(null)
     try {
-      const memo = `SeekerGuard:${report.verdict}:${report.address}:score=${report.riskScore}`
+      const memo = `Blip:${report.verdict}:${report.address}:score=${report.riskScore}`
       const sig = await sendTransactions([getAddMemoInstruction({ memo })])
       setAttestSig(String(sig))
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
@@ -109,7 +109,7 @@ export function GuardFeatureScan() {
       <View className="items-center gap-1 pt-1">
         <GuardUiAnimatedShield scanning={loading || scannerOpen} verdict={report?.verdict ?? null} />
         <Text className="text-center text-2xl font-extrabold text-neutral-900 dark:text-white">
-          SeekerGuard Scan
+          Blip Scan
         </Text>
         <Text className="text-center text-sm text-neutral-500 dark:text-neutral-400">
           Scan any Solana Pay QR or token mint before you buy. Instant rug-pull & impersonator check powered by CoinGecko.

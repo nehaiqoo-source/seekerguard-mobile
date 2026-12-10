@@ -19,7 +19,7 @@
     "ios": {
       "icon": "./assets/expo.icon"
     },
-    "name": "SeekerGuard",
+    "name": "Blip",
     "orientation": "portrait",
     "plugins": [
       [
@@ -33,7 +33,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "SeekerGuard uses your camera to scan Solana token and Solana Pay QR codes before you buy."
+          "cameraPermission": "Blip uses your camera to scan Solana token and Solana Pay QR codes before you buy."
         }
       ],
       [

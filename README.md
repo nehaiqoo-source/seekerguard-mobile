@@ -1,6 +1,6 @@
-# SeekerGuard Mobile 🛡️
+# Blip — Pocket Solana QR Scanner, Exit-Trap Simulator & Rug Radar
 
-**Scan-Before-You-Buy Solana Scam, Rug-Pull & Impersonator Shield for Solana Seeker.**
+**Native Android & Solana Seeker app: scan any Solana Pay QR before you buy, simulate AMM whale-dump exit traps, track live Solana DEX volume dominance, and receive native rug-pull push alerts.**
 
 Built for **Long Tail: a CoinGecko API Hackathon on Solana (Seeker Mobile Apps Track)**.
 

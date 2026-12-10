@@ -13,7 +13,7 @@ Notifications.setNotificationHandler({
 export async function ensureNotificationPermission(): Promise<boolean> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('rug-alerts', {
-      name: 'SeekerGuard Rug & Crash Alerts',
+      name: 'Blip Rug & Crash Alerts',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 150, 250],
       lightColor: '#EF4444',

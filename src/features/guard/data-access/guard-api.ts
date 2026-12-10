@@ -1,4 +1,10 @@
-import type { NewPoolItem, TokenAuditReport, WalletAuditReport, WatchlistCheckResponse } from './guard-types'
+import type {
+  NewPoolItem,
+  RadarPulseResponse,
+  TokenAuditReport,
+  WalletAuditReport,
+  WatchlistCheckResponse,
+} from './guard-types'
 import { $proxyUrl } from './guard-store'
 
 const BASE58_RE = /[1-9A-HJ-NP-Za-km-z]{32,44}/
@@ -69,6 +75,10 @@ export function fetchWatchlistCheck(addresses: string[]): Promise<WatchlistCheck
 
 export function fetchNewPoolsRadar(): Promise<{ pools: NewPoolItem[]; attribution: string; checkedAt: string }> {
   return fetchJson('/api/radar/new-pools')
+}
+
+export function fetchRadarPulse(): Promise<RadarPulseResponse> {
+  return fetchJson('/api/radar/pulse')
 }
 
 export function fetchProxyHealth(): Promise<{

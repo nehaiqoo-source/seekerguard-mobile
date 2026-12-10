@@ -31,7 +31,7 @@ app.get('/api/audit/token/:address', async (req, res) => {
     return res.status(400).json({ error: 'Invalid Solana mint address (expected base58).' })
   }
 
-  const [tokenDataRes, tokenInfoRes, topHoldersRes, tradesRes] = await Promise.all([
+  const [tokenDataRes, tokenInfoRes, topHoldersRes, tradesRes, ohlcvRes] = await Promise.all([
     fetchCoinGecko(
       `/onchain/networks/solana/tokens/${address}?include=top_pools&include_composition=true`,
       { ttlMs: 25_000 }
@@ -41,6 +41,9 @@ app.get('/api/audit/token/:address', async (req, res) => {
       ttlMs: 60_000,
     }),
     fetchCoinGecko(`/onchain/networks/solana/tokens/${address}/trades`, { ttlMs: 20_000 }),
+    fetchCoinGecko(`/onchain/networks/solana/tokens/${address}/ohlcv/hour?aggregate=1&limit=24`, {
+      ttlMs: 60_000,
+    }),
   ])
 
   if (!tokenDataRes.ok && !tokenInfoRes.ok) {
@@ -69,6 +72,15 @@ app.get('/api/audit/token/:address', async (req, res) => {
     }
   }
 
+  let ohlcvData = ohlcvRes.ok ? ohlcvRes.data : null
+  if (!ohlcvData && topPoolAddr) {
+    const poolOhlcv = await fetchCoinGecko(
+      `/onchain/networks/solana/pools/${topPoolAddr}/ohlcv/hour?aggregate=1&limit=24`,
+      { ttlMs: 60_000 }
+    )
+    if (poolOhlcv.ok) ohlcvData = poolOhlcv.data
+  }
+
   const report = analyzeTokenRisk({
     address,
     tokenData: tokenDataRes.ok ? tokenDataRes.data : null,
@@ -76,6 +88,7 @@ app.get('/api/audit/token/:address', async (req, res) => {
     topHolders: topHoldersRes.ok ? topHoldersRes.data : null,
     liquidityEvents: liquidityEventsData,
     trades: tradesRes.ok ? tradesRes.data : null,
+    ohlcv: ohlcvData,
   })
 
   res.json({
@@ -218,6 +231,68 @@ app.get('/api/watchlist/check', async (req, res) => {
   res.json({
     tokens,
     alerts: tokens.filter((t) => t.alertTriggered),
+    attribution: 'Data powered by CoinGecko API',
+    checkedAt: new Date().toISOString(),
+  })
+})
+
+/**
+ * Live Solana Trending + Top 24h Volume + New Pools + DEX Volume Dominance
+ * GET /api/radar/pulse
+ */
+function mapPulsePool(p) {
+  const a = p.attributes || {}
+  const mint = (p.relationships?.base_token?.data?.id || '').replace('solana_', '')
+  const dex = p.relationships?.dex?.data?.id || 'solana'
+  const reserveUsd = Number(a.reserve_in_usd || 0)
+  const volume24h = Number(a.volume_usd?.h24 || 0)
+  const change24h = Number(a.price_change_percentage?.h24 || 0)
+  const quickRisk = reserveUsd < 5_000 ? 'HIGH' : reserveUsd < 50_000 ? 'MEDIUM' : 'LOW'
+  return {
+    poolAddress: a.address || p.id,
+    mint,
+    name: a.name || 'Solana Pool',
+    dex,
+    reserveUsd,
+    volume24h,
+    change24h,
+    createdAt: a.pool_created_at || '',
+    quickRisk,
+  }
+}
+
+app.get('/api/radar/pulse', async (_req, res) => {
+  const [trendingRes, topVolRes, newRes] = await Promise.all([
+    fetchCoinGecko('/onchain/networks/solana/trending_pools?page=1', { ttlMs: 30_000 }),
+    fetchCoinGecko('/onchain/networks/solana/pools?sort=h24_volume_usd_desc&page=1', { ttlMs: 30_000 }),
+    fetchCoinGecko('/onchain/networks/solana/new_pools?page=1', { ttlMs: 30_000 }),
+  ])
+
+  const trending = (trendingRes.ok ? trendingRes.data?.data || [] : []).slice(0, 10).map(mapPulsePool)
+  const topVolume = (topVolRes.ok ? topVolRes.data?.data || [] : []).slice(0, 10).map(mapPulsePool)
+  const newPools = (newRes.ok ? newRes.data?.data || [] : []).slice(0, 10).map(mapPulsePool)
+
+  const dexTotals = {}
+  let totalTopVolumeUsd = 0
+  for (const p of topVolume) {
+    dexTotals[p.dex] = (dexTotals[p.dex] || 0) + p.volume24h
+    totalTopVolumeUsd += p.volume24h
+  }
+  const dexDominance = Object.entries(dexTotals)
+    .map(([dex, volumeUsd]) => ({
+      dex,
+      volumeUsd,
+      sharePct: totalTopVolumeUsd > 0 ? Number(((volumeUsd / totalTopVolumeUsd) * 100).toFixed(1)) : 0,
+    }))
+    .sort((a, b) => b.volumeUsd - a.volumeUsd)
+    .slice(0, 5)
+
+  res.json({
+    trending,
+    topVolume,
+    newPools,
+    totalTopVolumeUsd,
+    dexDominance,
     attribution: 'Data powered by CoinGecko API',
     checkedAt: new Date().toISOString(),
   })
